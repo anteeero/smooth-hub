@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Smooth">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Smooth Jazz 4tet</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121212;--ink:#f6f1e4;--mut:#b5ad9a;--soft:#211f1a;--line:#38332a;--gold:#bba158;--link:#d9c17c;--ok:#e6d08e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+#fondo{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:760px;margin:0 auto;padding-inline:18px}
+header{padding-block:calc(26px + env(safe-area-inset-top,0px)) 22px}
+h1{margin:0 0 30px;color:var(--gold);line-height:0}h1 svg{width:min(250px,66vw);height:auto;fill:currentColor}
+.when{color:var(--link);font-weight:600;margin:0}
+.big{font-size:clamp(34px,10vw,52px);line-height:1.05;font-weight:700;margin:4px 0 14px;text-wrap:balance}
+.gig{padding:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.gig b{display:block;font-size:19px;line-height:1.25}.gig span{color:var(--mut)}
+.go{flex:none;display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--gold);color:#121212;font-weight:700;text-decoration:none}
+nav{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);border-block:1px solid var(--line)}
+nav .in{display:flex}
+nav button{flex:1;min-height:50px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font:600 16px Figtree,sans-serif;cursor:pointer}
+nav [aria-selected=true]{color:var(--link);border-color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+main{padding-block:18px 56px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+input,select{min-height:46px;font:16px Figtree,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 12px;flex:1 1 130px}
+h2{font-size:20px;margin:28px 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-weight:500;font-size:14px;color:var(--mut)}
+.day{background:var(--bg);display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:14px 16px 10px 8px;border:1px solid var(--line);border-radius:14px;margin-top:10px}
+.date{text-align:center;line-height:1.1;color:var(--mut);font-size:14px}.date b{display:block;font-size:30px;color:var(--link)}
+.ev+.ev{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.ev b{font-size:17px;line-height:1.3}.ev p{margin:2px 0 0;color:var(--mut)}
+.ev p.n{font-size:15px}.ev a,.foot a{color:var(--link);font-weight:600;display:block;width:fit-content;padding-block:8px}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;margin:4px 6px 0 0;font-size:14px;font-weight:600;background:var(--soft);color:var(--link)}
+.tag.c{background:var(--gold);color:#121212}
+.years{display:flex;flex-wrap:wrap;gap:8px}
+.years button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 16px Figtree,sans-serif;cursor:pointer}
+.years [aria-pressed=true]{background:var(--gold);color:#121212}
+.ans{font-size:30px;line-height:1.1;font-weight:700;margin:26px 0 6px}.free{color:var(--ok)}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:30px;padding-top:12px}
+.btn{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--gold);color:#121212;font:700 16px Figtree,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.6}.foot button{border:0;background:none;color:var(--link);font:600 14px Figtree,sans-serif;text-decoration:underline;padding:12px 16px 12px 0;cursor:pointer}
+#setup h2{font-size:26px;margin:0 0 8px;display:block}#setup form{display:grid;gap:12px;margin-top:20px}#setup p{max-width:60ch}#msg{color:var(--link);min-height:1.5em;margin:0}
+</style>
+</head>
+<body>
+<svg id="fondo" aria-hidden="true"><defs><path id="logo" d="M115 472C50 466 10 433 1 376L0 373L28 373C53 373 55 373 56 375C69 414 97 431 141 429C183 426 204 405 199 371C196 346 180 335 129 322C40 299 15 279 13 231C11 178 48 143 112 137C181 131 233 160 247 213L249 220L249 182L249 144L275 144C299 144 302 144 302 146C303 147 303 157 304 169C304 181 305 191 305 191C305 191 308 187 311 182C350 120 451 121 482 183L487 193L491 186C533 123 632 118 671 177C683 196 693 233 689 249C682 280 682 318 689 341C690 343 690 365 690 405L690 465L663 465L636 465L636 360C636 237 636 235 627 216C617 195 599 185 572 185C536 185 513 203 503 238C498 256 498 254 497 363L497 465L470 465L443 465L443 359C443 295 443 250 442 244C437 204 418 185 380 185C339 185 314 211 307 260C305 268 305 285 305 367L305 465L277 465L249 465L249 440L249 415L244 422C222 458 173 477 115 472ZM840 468C724 453 655 329 705 222C755 114 897 88 983 170C1042 227 1053 314 1011 386L1009 390L1006 388C1002 386 980 364 978 361C977 358 977 357 981 348C1019 261 957 167 862 167C840 167 839 167 820 173C740 199 707 298 754 368C791 422 854 440 917 414C920 413 920 413 923 417C928 423 943 437 947 441C953 445 952 445 939 452C907 467 874 473 840 468ZM1049 468C933 453 864 329 913 223C917 213 924 202 925 202C928 202 945 217 952 227L957 233L954 240C923 303 950 381 1014 412C1100 455 1200 393 1200 296C1200 200 1103 138 1014 179C1014 179 1011 176 1008 172C1005 168 997 161 992 156C980 145 980 146 994 139C1005 134 1023 128 1035 125C1039 124 1043 123 1043 123C1043 123 1027 101 1000 64C993 55 988 47 988 46C988 45 995 36 1004 27L1020 9L1071 9L1122 9L1138 27C1147 36 1155 45 1155 45C1155 46 1154 47 1121 93C1109 109 1099 122 1099 123C1099 123 1103 124 1107 125C1187 142 1245 214 1245 296C1245 400 1153 482 1049 468ZM1300 467C1275 462 1260 448 1253 422L1251 412L1250 301L1250 189L1233 189L1215 189L1207 180C1203 175 1198 169 1197 168C1194 166 1194 165 1194 155L1194 144L1222 144L1250 144L1250 96L1250 49L1278 49L1305 49L1305 96L1305 144L1332 144L1359 144L1359 72L1359 0L1387 0L1415 0L1415 95L1415 190L1421 182C1444 149 1483 132 1527 137C1578 142 1610 172 1621 226C1622 234 1622 244 1623 350L1623 465L1596 465L1568 465L1568 362C1568 256 1568 249 1564 234C1555 199 1527 181 1487 185C1453 189 1432 206 1422 239C1416 259 1416 255 1415 365L1415 465L1390 465C1371 465 1364 465 1359 467C1349 469 1309 469 1300 467ZM1359 306L1359 189L1332 189L1305 189L1305 291C1306 385 1306 394 1307 400C1312 418 1321 424 1345 424L1359 424L1359 306ZM249 281L249 229L223 229L196 229L194 222C185 194 162 180 127 180C88 180 69 194 69 222C68 248 81 256 139 272C202 288 233 305 246 328C247 331 249 333 249 333C249 333 249 310 249 281Z"/><pattern id="trama" width="325" height="95" patternUnits="userSpaceOnUse" patternTransform="scale(.62) rotate(-45)"><use href="#logo" transform="scale(.2)" fill="#070707"/></pattern></defs><rect width="100%" height="100%" fill="url(#trama)"/></svg>
+<header><div class="in"><h1><svg viewBox="0 0 1624 474" role="img" aria-label="Smooth Jazz 4tet"><use href="#logo"/></svg></h1><div id="next"></div></div></header>
+<section id="setup" class="in" hidden><h2>Collega le date</h2><p>Incolla il link che ti ha mandato Andrea. Resta salvato solo su questo telefono, quindi lo fai una volta sola.</p>
+<form id="modulo"><label for="link">Link delle date</label><input id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/…/exec"><button class="btn" id="collega">Collega</button><p id="msg" role="status"></p><button class="btn" id="annulla" type="button" hidden style="background:var(--soft);color:var(--ink)">Annulla</button></form></section>
+<div id="hub" hidden>
+<nav><div class="in" role="tablist">
+<button role="tab" id="t-date" aria-selected="true">Prossimi</button><button role="tab" id="t-libera" aria-selected="false">Siamo liberi?</button><button role="tab" id="t-anni" aria-selected="false">Archivio</button>
+</div></nav>
+<main class="in">
+<section id="p-date"><div class="tools"><input id="cerca" type="search" placeholder="Cerca" aria-label="Cerca"><select id="resp" aria-label="Responsabile"></select></div><div id="lista"></div></section>
+<section id="p-libera" hidden><label for="giorno">Che giorno vi hanno chiesto?</label><div class="tools"><input id="giorno" type="date"></div><div id="esito" aria-live="polite"></div></section>
+<section id="p-anni" hidden><div class="years" id="anni"></div><div id="arch"></div></section>
+<p class="foot" id="foot"></p>
+</main></div>
+<script>
+{
+const $=i=>document.getElementById(i);
+let D=null,anno='',avviso='';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const dt=d=>{const[a,m,g]=d.split('-');return new Date(a,m-1,g)};
+const iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const f=(d,o)=>dt(d).toLocaleDateString('it-IT',o);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const oggi=()=>iso(new Date());
+const dove=e=>[e.luogo,e.prov&&'('+e.prov+')'].filter(Boolean).join(' ');
+const mappa=e=>'https:/'+'/www.google.com/maps/search/?api=1&query='+encodeURIComponent([e.nome,e.luogo,e.prov].filter(Boolean).join(' '));
+const n=(x,u,p)=>x+' '+(x===1?u:p);
+const evt=e=>`<div class="ev"><b>${esc(e.nome)}</b><p>${esc(dove(e))}</p>${e.quando?`<span class="tag c">${esc(e.quando)}</span>`:''}${e.doppia?'<span class="tag">Doppia</span>':''}${e.resp?`<span class="tag">${esc(e.resp)}</span>`:''}${e.cachet?`<span class="tag">${esc(e.cachet)}</span>`:''}${e.note?`<p class="n">${esc(e.note)}</p>`:''}${e.dataScritta?`<p class="n">Data da controllare nel foglio: ${esc(e.dataScritta)}</p>`:''}<a href="${esc(mappa(e))}" target="_blank" rel="noopener">Apri in Maps</a></div>`;
+const giorni=l=>{const g=new Map();l.forEach(e=>{const k=e.d||'?';g.has(k)?g.get(k).push(e):g.set(k,[e])});
+ return[...g].map(([d,es])=>`<div class="day"><div class="date">${d==='?'?'<b>?</b>':`<b>${+d.slice(8)}</b>${esc(f(d,{weekday:'short'}))}`}</div><div>${es.map(evt).join('')}</div></div>`).join('')};
+const mesi=l=>{const g=new Map();l.forEach(e=>{const k=e.d.slice(0,7);g.has(k)?g.get(k).push(e):g.set(k,[e])});
+ return[...g].map(([k,es])=>`<h2>${k?esc(cap(f(k+'-01',{month:'long',year:'numeric'}))):'Senza data'} <small>${n(es.length,'evento','eventi')}</small></h2>${giorni(es)}`).join('')};
+const futuri=()=>D.eventi.filter(e=>e.d?e.d>=oggi():e.anno>=oggi().slice(0,4));
+function testa(){
+ const p=futuri().find(e=>e.d);
+ if(!p){$('next').innerHTML='<p class="big">Nessuna data in programma</p>';return}
+ const q=Math.round((dt(p.d)-dt(oggi()))/864e5);
+ $('next').innerHTML=`<p class="when">${q===0?'Si suona oggi':q===1?'Si suona domani':'Prossimo evento tra '+q+' giorni'}</p><p class="big">${esc(cap(f(p.d,{weekday:'long',day:'numeric',month:'long'})))}</p>`+D.eventi.filter(e=>e.d===p.d).map(e=>`<div class="gig"><div><b>${esc(e.nome)}</b><span>${esc([dove(e),e.quando].filter(Boolean).join(', '))}</span></div><a class="go" href="${esc(mappa(e))}" target="_blank" rel="noopener">Maps</a></div>`).join('')}
+function lista(){
+ const c=$('cerca').value.trim().toLowerCase(),r=$('resp').value;
+ const l=futuri().filter(e=>(!r||e.resp.includes(r))&&[e.nome,e.luogo,e.note].join(' ').toLowerCase().includes(c));
+ $('lista').innerHTML=mesi(l)||'<p>Nessun evento trovato.</p>'}
+function scelte(){
+ const v=$('resp').value,s=[...new Set(futuri().flatMap(e=>e.resp.split('/').map(x=>x.trim())).filter(Boolean))].sort();
+ $('resp').innerHTML='<option value="">Tutti</option>'+s.map(x=>`<option>${esc(x)}</option>`).join('');$('resp').value=s.includes(v)?v:''}
+function libera(){
+ const g=$('giorno').value;if(!g){$('esito').innerHTML='';return}
+ const l=D.eventi.filter(e=>e.d===g),lungo=esc(cap(f(g,{weekday:'long',day:'numeric',month:'long',year:'numeric'})));
+ const vic=D.eventi.filter(e=>e.d&&e.d!==g&&Math.abs(dt(e.d)-dt(g))<2.5*864e5);
+ $('esito').innerHTML=`<p class="ans ${l.length?'':'free'}">${l.length?(l.length>1?'Doppia già presa':'C’è già un evento'):'Data libera'}</p><p>${lungo}${l.length?'':': nessun evento nel foglio. Le trattative in corso non compaiono qui.'}</p>${giorni(l)}${vic.length?'<h2>Nei giorni vicini</h2>'+giorni(vic):''}`}
+function anni(){
+ const t=oggi(),l=D.eventi.filter(e=>e.d?e.d<t:e.anno<t.slice(0,4)),a=[...new Set(l.map(e=>e.anno))].sort().reverse();
+ if(!a.includes(anno))anno=a[0];
+ $('anni').innerHTML=a.map(x=>`<button aria-pressed="${x===anno}" data-a="${esc(x)}">${esc(x)}</button>`).join('');
+ $('arch').innerHTML=mesi(l.filter(e=>e.anno===anno))}
+function tutto(){testa();scelte();lista();libera();anni();piede()}
+function piede(){
+ const q=new Date(D.letto),ora=q.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),g=iso(q)===oggi()?'':' del '+q.toLocaleDateString('it-IT',{day:'numeric',month:'long'});
+ $('foot').innerHTML=esc((avviso?avviso+' Date':'Date')+' lette dal foglio alle '+ora+g+'.')+'<br><button id="agg">Aggiorna</button><button id="cambia">Cambia link</button>'+(/^https:\/\/docs\.google\.com\//.test(D.foglio||'')?`<a href="${esc(D.foglio)}" target="_blank" rel="noopener">Apri il foglio</a>`:'')}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-selected',x===b);$('p-'+x.id.slice(2)).hidden=x!==b})}));
+$('cerca').addEventListener('input',lista);$('resp').addEventListener('change',lista);$('giorno').addEventListener('input',libera);
+$('anni').addEventListener('click',e=>{if(e.target.dataset.a){anno=e.target.dataset.a;anni()}});
+const mem={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const LINK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(\?k=\w+)?$/;
+let url=mem.get('smooth-link'),inCorso=false;
+async function leggi(u){
+ const r=await fetch(u+(u.includes('?')?'&':'?')+'f=json',{cache:'no-store',signal:AbortSignal.timeout(25000)}),x=JSON.parse(await r.text());
+ if(!Array.isArray(x.eventi))throw new Error('risposta');return x}
+function mostra(setup){$('setup').hidden=!setup;$('hub').hidden=setup;if(setup){$('next').innerHTML='';$('annulla').hidden=!D;$('msg').textContent=''}}
+function usa(x){D=x;avviso='';mem.set('smooth-dati',JSON.stringify(x));mostra(false);tutto()}
+async function aggiorna(){
+ if(!url||inCorso)return;inCorso=true;const u=url;
+ if(D){$('agg').textContent='Aggiorno…'}else{$('next').innerHTML='<p class="when">Leggo le date dal foglio…</p>'}
+ try{const x=await leggi(u);if(u===url){if($('setup').hidden)usa(x);else{D=x;mem.set('smooth-dati',JSON.stringify(x))}}}
+ catch{if(D){avviso='Non riesco ad aggiornare ora.';if($('setup').hidden)piede()}else{mostra(true);$('link').value=url;$('msg').textContent='Non riesco a leggere le date. Controlla la connessione e riprova.'}}
+ inCorso=false}
+$('modulo').addEventListener('submit',async e=>{e.preventDefault();
+ const u=$('link').value.trim();
+ if(!LINK.test(u)){$('msg').textContent='Il link deve iniziare con https:/'+'/script.google.com/ e contenere /exec.';return}
+ $('collega').disabled=true;$('msg').textContent='Controllo il link…';
+ try{const x=await leggi(u);url=u;mem.set('smooth-link',u);$('link').value='';usa(x);scrollTo(0,0)}
+ catch{$('msg').textContent='Il link non risponde. Controlla di averlo copiato tutto e di avere rete.'}
+ $('collega').disabled=false});
+$('annulla').addEventListener('click',()=>{mostra(false);tutto()});
+$('foot').addEventListener('click',e=>{if(e.target.id==='agg')aggiorna();if(e.target.id==='cambia'){mostra(true);scrollTo(0,0);$('link').focus()}});
+if(url){try{D=JSON.parse(mem.get('smooth-dati'))}catch{}if(D&&D.eventi){mostra(false);tutto()}else D=null;aggiorna()}else mostra(true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&$('setup').hidden){tutto();if(Date.now()-D.letto>6e4)aggiorna()}});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
