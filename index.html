@@ -63,6 +63,14 @@ h2 small{font-weight:500;font-size:14px;color:var(--mut)}
 .box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--soft);margin-top:30px}.box p{margin:0 0 10px}.box p:last-child{margin:0}
 .ev .az{display:flex;gap:20px}.ev .az button{border:0;background:none;padding:8px 0;color:var(--link);font:600 16px Figtree,sans-serif;cursor:pointer}
 nav button{font-size:15px!important;padding:0 2px}
+dialog{width:min(560px,100vw);max-width:100vw;max-height:92dvh;margin:auto auto 0;border:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}
+dialog::backdrop{background:#000a}dialog h2{margin:0}dialog h3{font-size:16px;margin:20px 0 8px}
+.sc{display:flex;flex-wrap:wrap;gap:8px}.sc button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer}
+.sc [aria-pressed=true]{background:var(--gold);color:#121212}.piu{display:flex;gap:8px;margin-top:8px}
+textarea{width:100%;min-height:90px;font:16px/1.4 Figtree,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.rito{display:flex;align-items:center;gap:12px;min-height:46px;margin-top:16px;font-weight:600}.rito input{flex:none;width:24px;min-height:24px;accent-color:var(--gold)}
+.btn.b2{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.fine{display:flex;gap:10px;margin-top:14px}.fine .btn{flex:1}
+.ev p.n{white-space:pre-line}.ev .az{flex-wrap:wrap;column-gap:20px;row-gap:0}#filtro{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -75,13 +83,19 @@ nav button{font-size:15px!important;padding:0 2px}
 <button role="tab" id="t-date" aria-selected="true">Prossimi</button><button role="tab" id="t-libera" aria-selected="false">Liberi?</button><button role="tab" id="t-num" aria-selected="false">Numeri</button><button role="tab" id="t-anni" aria-selected="false">Archivio</button>
 </div></nav>
 <main class="in">
-<section id="p-date"><div class="tools"><input id="cerca" type="search" placeholder="Cerca" aria-label="Cerca"><select id="resp" aria-label="Responsabile"></select></div><div id="lista"></div></section>
+<section id="p-date"><div class="years" id="filtro" hidden><button data-f="0">Confermati</button><button data-f="1">In trattativa</button></div><div class="tools" id="cercaBox"><input id="cerca" type="search" placeholder="Cerca" aria-label="Cerca"><select id="resp" aria-label="Responsabile"></select></div><div id="lista"></div></section>
 <section id="p-libera" hidden><label for="giorno">Che giorno vi hanno chiesto?</label><div class="tools"><input id="giorno" type="date"></div><div id="esito" aria-live="polite"></div></section>
 <section id="p-anni" hidden><div class="years" id="anni"></div><div id="arch"></div></section>
 <section id="p-num" hidden><div class="years" id="anniN"></div><div id="num"></div></section>
 <div class="box" id="avv" hidden></div>
 <p class="foot" id="foot"></p>
 </main></div>
+<dialog id="sk" aria-labelledby="skT"><h2 id="skT"></h2><p class="when" id="skD"></p>
+<h3>Sax e strumenti extra</h3><div class="sc" id="skE"></div><div class="piu"><input id="skEn" maxlength="40" placeholder="Altro strumento" aria-label="Altro strumento"><button class="btn b2" data-piu="extra">Aggiungi</button></div>
+<h3>Chi suona</h3><div class="sc" id="skC"></div><div class="piu"><input id="skCn" maxlength="40" placeholder="Altro nome" aria-label="Altro nome"><button class="btn b2" data-piu="chi">Aggiungi</button></div>
+<label class="rito"><input type="checkbox" id="skR">C’è il rito civile</label>
+<h3><label for="skN">Note</label></h3><textarea id="skN" maxlength="1000"></textarea>
+<p id="skM" class="when" role="status"></p><div class="fine"><button class="btn b2" id="skX">Annulla</button><button class="btn" id="skS">Salva</button></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -95,7 +109,8 @@ const oggi=()=>iso(new Date());
 const dove=e=>[e.luogo,e.prov&&'('+e.prov+')'].filter(Boolean).join(' ');
 const mappa=e=>'https:/'+'/www.google.com/maps/search/?api=1&query='+encodeURIComponent([e.nome,e.luogo,e.prov].filter(Boolean).join(' '));
 const n=(x,u,p)=>x+' '+(x===1?u:p);
-const evt=e=>`<div class="ev"><b>${esc(e.nome)}</b><p>${esc(dove(e))}</p>${e.quando?`<span class="tag c">${esc(e.quando)}</span>`:''}${e.doppia?'<span class="tag">Doppia</span>':''}${e.resp?`<span class="tag">${esc(e.resp)}</span>`:''}${e.cachet?`<span class="tag">${esc(e.cachet)}</span>`:''}${e.note?`<p class="n">${esc(e.note)}</p>`:''}${e.dataScritta?`<p class="n">Data da controllare nel foglio: ${esc(e.dataScritta)}</p>`:''}<div class="az"><a href="${esc(mappa(e))}" target="_blank" rel="noopener">Apri in Maps</a>${navigator.share?`<button data-c="${D.eventi.indexOf(e)}">Condividi</button>`:''}</div></div>`;
+const cartella=e=>{const s=e.s;if(!s)return'';return(s.rito?'<span class="tag c">Rito civile</span>':'')+s.extra.map(x=>`<span class="tag">${esc(x)}</span>`).join('')+(s.chi.length?`<p class="n"><b style="font-size:inherit">Suonano:</b> ${esc(s.chi.join(', '))}</p>`:'')+(s.note?`<p class="n">${esc(s.note)}</p>`:'')};
+const evt=e=>`<div class="ev"><b>${esc(e.nome)}</b><p>${esc(dove(e))}</p>${e.quando?`<span class="tag c">${esc(e.quando)}</span>`:''}${e.doppia?'<span class="tag">Doppia</span>':''}${e.resp?`<span class="tag">${esc(e.resp)}</span>`:''}${e.cachet?`<span class="tag">${esc(e.cachet)}</span>`:''}${e.note?`<p class="n">${esc(e.note)}</p>`:''}${cartella(e)}${e.dataScritta?`<p class="n">Data da controllare nel foglio: ${esc(e.dataScritta)}</p>`:''}<div class="az"><a href="${esc(mappa(e))}" target="_blank" rel="noopener">Apri in Maps</a>${D.schede&&e.d?`<button data-sk="${D.eventi.indexOf(e)}">${e.s?'Modifica scheda':'Aggiungi note e musicisti'}</button>`:''}${navigator.share?`<button data-c="${D.eventi.indexOf(e)}">Condividi</button>`:''}</div></div>`;
 const giorni=l=>{const g=new Map();l.forEach(e=>{const k=e.d||'?';g.has(k)?g.get(k).push(e):g.set(k,[e])});
  return[...g].map(([d,es])=>`<div class="day"><div class="date">${d==='?'?'<b>?</b>':`<b>${+d.slice(8)}</b>${esc(f(d,{weekday:'short'}))}`}</div><div>${es.map(evt).join('')}</div></div>`).join('')};
 const mesi=l=>{const g=new Map();l.forEach(e=>{const k=e.d.slice(0,7);g.has(k)?g.get(k).push(e):g.set(k,[e])});
@@ -106,7 +121,14 @@ function testa(){
  if(!p){$('next').innerHTML='<p class="big">Nessuna data in programma</p>';return}
  const q=Math.round((dt(p.d)-dt(oggi()))/864e5);
  $('next').innerHTML=`<p class="when">${q===0?'Si suona oggi':q===1?'Si suona domani':'Prossimo evento tra '+q+' giorni'}</p><p class="big">${esc(cap(f(p.d,{weekday:'long',day:'numeric',month:'long'})))}</p>`+D.eventi.filter(e=>e.d===p.d).map(e=>`<div class="gig"><div><b>${esc(e.nome)}</b><span>${esc([dove(e),e.quando].filter(Boolean).join(', '))}</span></div><a class="go" href="${esc(mappa(e))}" target="_blank" rel="noopener">Maps</a></div>`).join('')}
+let filtro=0;
+const trat=l=>l.map(x=>`<div class="day"><div class="date">${x.d?`<b>${+x.d.slice(8)}</b>${esc(f(x.d,{month:'short'}))}<br>${x.d.slice(0,4)}`:'<b>?</b>'}</div><div class="ev"><b>${esc(x.nome)}</b>${x.dubbia||x.dataScritta?`<p>${x.dataScritta?'Data: '+esc(x.dataScritta):'Data da confermare'}</p>`:''}${x.prezzo?`<p>Proposto: ${esc(x.prezzo)}</p>`:''}${x.contatto?`<p class="n">Ultimo contatto: ${esc(x.contatto)}</p>`:''}${x.chi?`<span class="tag">${esc(x.chi)}</span>`:''}${x.d&&D.eventi.some(e=>e.d===x.d)?'<span class="tag c">Quel giorno c’è già un evento</span>':''}</div></div>`).join('');
 function lista(){
+ const T=D.trattative||[];$('filtro').hidden=!D.trattative;if(!D.trattative)filtro=0;
+ [...$('filtro').children].forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.f===filtro);if(b.dataset.f==='1')b.textContent='In trattativa ('+T.filter(x=>!x.d||x.d>=oggi()).length+')'});
+ $('cercaBox').hidden=!!filtro;
+ if(filtro){const o=(a,b)=>(a.d||'9')<(b.d||'9')?-1:1,v=T.filter(x=>x.d&&x.d<oggi()).sort(o),a=T.filter(x=>!x.d||x.d>=oggi()).sort(o);
+  $('lista').innerHTML=(trat(a)||'<p>Nessuna trattativa aperta.</p>')+(v.length?'<h2>Data già passata</h2>'+trat(v):'');return}
  const c=$('cerca').value.trim().toLowerCase(),r=$('resp').value;
  const l=futuri().filter(e=>(!r||e.resp.includes(r))&&[e.nome,e.luogo,e.note].join(' ').toLowerCase().includes(c));
  $('lista').innerHTML=mesi(l)||'<p>Nessun evento trovato.</p>'}
@@ -117,7 +139,7 @@ function libera(){
  const g=$('giorno').value;if(!g){$('esito').innerHTML='';return}
  const l=D.eventi.filter(e=>e.d===g),lungo=esc(cap(f(g,{weekday:'long',day:'numeric',month:'long',year:'numeric'})));
  const vic=D.eventi.filter(e=>e.d&&e.d!==g&&Math.abs(dt(e.d)-dt(g))<2.5*864e5);
- $('esito').innerHTML=`<p class="ans ${l.length?'':'free'}">${l.length?(l.length>1?'Doppia già presa':'C’è già un evento'):'Data libera'}</p><p>${lungo}${l.length?'':': nessun evento nel foglio. Le trattative in corso non compaiono qui.'}</p>${giorni(l)}${vic.length?'<h2>Nei giorni vicini</h2>'+giorni(vic):''}`}
+ $('esito').innerHTML=`<p class="ans ${l.length?'':'free'}">${l.length?(l.length>1?'Doppia già presa':'C’è già un evento'):'Data libera'}</p><p>${lungo}${l.length?'':': nessun evento nel foglio.'+(D.trattative?'':' Le trattative in corso non compaiono qui.')}</p>${(t=>t.length?'<h2>In trattativa per quel giorno</h2>'+trat(t):'')((D.trattative||[]).filter(x=>x.d===g))}${giorni(l)}${vic.length?'<h2>Nei giorni vicini</h2>'+giorni(vic):''}`}
 function anni(){
  const t=oggi(),l=D.eventi.filter(e=>e.d?e.d<t:e.anno<t.slice(0,4)),a=[...new Set(l.map(e=>e.anno))].sort().reverse();
  if(!a.includes(anno))anno=a[0];
@@ -182,7 +204,30 @@ $('annulla').addEventListener('click',()=>{mostra(false);tutto()});
 $('foot').addEventListener('click',e=>{if(e.target.id==='agg')aggiorna();if(e.target.id==='cambia'){mostra(true);scrollTo(0,0);$('link').focus()}});
 if(url){try{D=JSON.parse(mem.get('smooth-dati'))}catch{}if(D&&D.eventi){mostra(false);tutto()}else D=null;aggiorna()}else mostra(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&$('setup').hidden){tutto();if(Date.now()-D.letto>6e4)aggiorna()}});
-document.querySelector('main').addEventListener('click',e=>{const i=e.target.dataset.c;if(i===undefined)return;const v=D.eventi[i];
+$('filtro').addEventListener('click',e=>{if(e.target.dataset.f){filtro=+e.target.dataset.f;lista()}});
+// Scheda di un evento: strumenti extra, chi suona, rito civile, note
+let S=null;
+const STRUM=['Sax','Violino','DJ set','Voce extra','Arpa','Tromba'];
+function disegna(){
+ const uno=(id,tutti,k)=>{$(id).innerHTML=[...new Set([...tutti,...S[k]])].map(x=>`<button type="button" data-k="${k}" data-v="${esc(x)}" aria-pressed="${S[k].includes(x)}">${esc(x)}</button>`).join('')};
+ uno('skE',STRUM,'extra');uno('skC',(D.nomi||[]).map(x=>x[0]),'chi')}
+function apri(e){S={d:e.d,nome:e.nome,extra:[],chi:[],rito:false,note:'',m:0,...structuredClone(e.s||{})};
+ $('skT').textContent=e.nome;$('skD').textContent=cap(f(e.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+ $('skR').checked=S.rito;$('skN').value=S.note;$('skEn').value=$('skCn').value=$('skM').textContent='';disegna();$('sk').showModal();$('sk').scrollTop=0}
+function piu(k){const i=$(k==='chi'?'skCn':'skEn'),v=i.value.replace(/[,\s]+/g,' ').trim();if(v&&!S[k].includes(v))S[k].push(v);i.value='';disegna()}
+$('sk').addEventListener('click',e=>{const t=e.target.dataset;if(t.k){const l=S[t.k],i=l.indexOf(t.v);i<0?l.push(t.v):l.splice(i,1);disegna()}if(t.piu)piu(t.piu)});
+for(const[i,k]of[['skEn','extra'],['skCn','chi']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();piu(k)}});
+$('skX').addEventListener('click',()=>$('sk').close());
+$('skS').addEventListener('click',async()=>{piu('extra');piu('chi');S.rito=$('skR').checked;S.note=$('skN').value;$('skS').disabled=true;$('skM').textContent='Salvo…';
+ const ev=D.eventi.find(e=>e.d===S.d&&e.nome===S.nome);
+ try{const r=JSON.parse(await(await fetch(url,{method:'POST',body:JSON.stringify({k:new URL(url).searchParams.get('k'),scheda:S}),signal:AbortSignal.timeout(30000)})).text());
+  const x=D.eventi.find(e=>e.d===S.d&&e.nome===S.nome)||ev;
+  if(r.ok){x.s=r.s;mem.set('smooth-dati',JSON.stringify(D));$('sk').close();tutto()}
+  else if(r.conflitto){S.m=r.s.m;x.s=r.s;tutto();$('skM').textContent='Qualcuno l’ha modificata mentre scrivevi. Ora c’è: '+([r.s.extra.join(', '),r.s.chi.join(', '),r.s.rito?'rito civile':'',r.s.note].filter(Boolean).join(' | ')||'scheda vuota')+'. Se premi Salva, resta la tua versione.'}
+  else $('skM').textContent=r.manca?'Questo evento nel foglio è cambiato. Chiudi, tocca Aggiorna e riprova.':'Non salvata. Riprova tra poco.'}
+ catch{$('skM').textContent='Non salvata: controlla la rete e riprova.'}
+ $('skS').disabled=false});
+document.querySelector('main').addEventListener('click',e=>{if(e.target.dataset.sk)return apri(D.eventi[e.target.dataset.sk]);const i=e.target.dataset.c;if(i===undefined)return;const v=D.eventi[i];
  navigator.share({text:[v.d?cap(f(v.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})):'Data da definire',v.nome,[dove(v),v.quando].filter(Boolean).join(', '),mappa(v)].filter(Boolean).join('\n')}).catch(()=>{})});
 // Notifiche: il server manda solo un segnale vuoto, il testo lo legge sw.js dal link salvato.
 const stato=async(k,v)=>{const c=await caches.open('stato-smooth');if(v===undefined){const r=await c.match('./'+k);return r?r.json():null}await c.put('./'+k,new Response(JSON.stringify(v)))};
