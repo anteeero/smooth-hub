@@ -95,7 +95,7 @@ textarea{width:100%;min-height:90px;font:16px/1.4 Figtree,sans-serif;color:var(-
 <h3>Sax e strumenti extra</h3><div class="sc" id="skE"></div><div class="piu"><input id="skEn" maxlength="40" placeholder="Altro strumento" aria-label="Altro strumento"><button class="btn b2" data-piu="extra">Aggiungi</button></div>
 <h3>Chi suona</h3><div class="sc" id="skC"></div><div class="piu"><input id="skCn" maxlength="40" placeholder="Altro nome" aria-label="Altro nome"><button class="btn b2" data-piu="chi">Aggiungi</button></div>
 <label class="rito"><input type="checkbox" id="skR">C’è il rito civile</label>
-<h3><label for="skN">Note</label></h3><textarea id="skN" maxlength="1000" aria-describedby="skH"></textarea><p id="skH" style="margin:6px 0 0;color:var(--mut);font-size:14px">Le legge anche chi riceve il link dell’evento: meglio non scriverci i compensi.</p>
+<h3><label for="skN">Note</label></h3><textarea id="skN" maxlength="1000"></textarea>
 <p id="skM" class="when" role="status"></p><div class="fine"><button class="btn b2" id="skX">Annulla</button><button class="btn" id="skS">Salva</button></div></dialog>
 <script>
 {
@@ -111,7 +111,7 @@ const dove=e=>[e.luogo,e.prov&&'('+e.prov+')'].filter(Boolean).join(' ');
 const mappa=e=>'https:/'+'/www.google.com/maps/search/?api=1&query='+encodeURIComponent([e.nome,e.luogo,e.prov].filter(Boolean).join(' '));
 const n=(x,u,p)=>x+' '+(x===1?u:p);
 const cartella=e=>{const s=e.s;if(!s)return'';return(s.rito?'<span class="tag c">Rito civile</span>':'')+s.extra.map(x=>`<span class="tag">${esc(x)}</span>`).join('')+(s.chi.length?`<p class="n"><b style="font-size:inherit">Suonano:</b> ${esc(s.chi.map(x=>{const y=(D.nomi||[]).find(z=>z[0]===x);return x+(y&&y[1]&&y[1]!=='DJ'?` (${y[1]})`:'')}).join(', '))}</p>`:'')+(s.note?`<p class="n">${esc(s.note)}</p>`:'')};
-const evt=e=>`<div class="ev"><b>${esc(e.nome)}</b><p>${esc(dove(e))}</p>${e.quando?`<span class="tag c">${esc(e.quando)}</span>`:''}${e.doppia?'<span class="tag">Doppia</span>':''}${e.resp?`<span class="tag">${esc(e.resp)}</span>`:''}${e.cachet?`<span class="tag">${esc(e.cachet)}</span>`:''}${e.note?`<p class="n">${esc(e.note)}</p>`:''}${cartella(e)}${e.dataScritta?`<p class="n">Data da controllare nel foglio: ${esc(e.dataScritta)}</p>`:''}<div class="az"><a href="${esc(mappa(e))}" target="_blank" rel="noopener">Apri in Maps</a>${D.schede&&e.d?`<button data-sk="${D.eventi.indexOf(e)}">${e.s?'Modifica scheda':'Aggiungi note e musicisti'}</button>`:''}${navigator.share?`<button data-c="${D.eventi.indexOf(e)}">${e.s?'Manda a chi suona':'Condividi'}</button>`:''}</div></div>`;
+const evt=e=>`<div class="ev"><b>${esc(e.nome)}</b><p>${esc(dove(e))}</p>${e.quando?`<span class="tag c">${esc(e.quando)}</span>`:''}${e.doppia?'<span class="tag">Doppia</span>':''}${e.resp?`<span class="tag">${esc(e.resp)}</span>`:''}${e.cachet?`<span class="tag">${esc(e.cachet)}</span>`:''}${e.note?`<p class="n">${esc(e.note)}</p>`:''}${cartella(e)}${e.dataScritta?`<p class="n">Data da controllare nel foglio: ${esc(e.dataScritta)}</p>`:''}<div class="az"><a href="${esc(mappa(e))}" target="_blank" rel="noopener">Apri in Maps</a>${D.schede&&e.d?`<button data-sk="${D.eventi.indexOf(e)}">${e.s?'Modifica scheda':'Aggiungi note e musicisti'}</button>`:''}${navigator.share?`<button data-c="${D.eventi.indexOf(e)}">Condividi</button>`:''}</div></div>`;
 const giorni=l=>{const g=new Map();l.forEach(e=>{const k=e.d||'?';g.has(k)?g.get(k).push(e):g.set(k,[e])});
  return[...g].map(([d,es])=>`<div class="day"><div class="date">${d==='?'?'<b>?</b>':`<b>${+d.slice(8)}</b>${esc(f(d,{weekday:'short'}))}`}</div><div>${es.map(evt).join('')}</div></div>`).join('')};
 const mesi=l=>{const g=new Map();l.forEach(e=>{const k=e.d.slice(0,7);g.has(k)?g.get(k).push(e):g.set(k,[e])});
@@ -233,7 +233,7 @@ $('skS').addEventListener('click',async()=>{piu('extra');piu('chi');S.rito=$('sk
  catch{$('skM').textContent='Non salvata: controlla la rete e riprova.'}
  $('skS').disabled=false});
 document.querySelector('main').addEventListener('click',e=>{if(e.target.dataset.sk)return apri(D.eventi[e.target.dataset.sk]);const i=e.target.dataset.c;if(i===undefined)return;const v=D.eventi[i];
- const s=v.s;navigator.share({text:[v.d?cap(f(v.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})):'Data da definire',v.nome,[dove(v),v.quando].filter(Boolean).join(', '),mappa(v),...(s?[s.chi.length&&'Suonano: '+s.chi.join(', '),s.extra.length&&'Strumenti extra: '+s.extra.join(', '),s.rito&&'Con rito civile',s.c?'\nNote e aggiornamenti: '+new URL('evento.html',location.href.split(/[?#]/)[0]).href+'#'+url.match(/\/s\/([\w-]+)\//)[1]+'.'+s.c:s.note&&'Note: '+s.note]:[])].filter(Boolean).join('\n')}).catch(()=>{})});
+ navigator.share({text:[v.d?cap(f(v.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})):'Data da definire',v.nome,[dove(v),v.quando].filter(Boolean).join(', '),mappa(v)].filter(Boolean).join('\n')}).catch(()=>{})});
 // Notifiche: il server manda solo un segnale vuoto, il testo lo legge sw.js dal link salvato.
 const stato=async(k,v)=>{const c=await caches.open('stato-smooth');if(v===undefined){const r=await c.match('./'+k);return r?r.json():null}await c.put('./'+k,new Response(JSON.stringify(v)))};
 const chiave=b=>Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
