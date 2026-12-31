@@ -51,6 +51,18 @@ h2 small{font-weight:500;font-size:14px;color:var(--mut)}
 .btn{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--gold);color:#121212;font:700 16px Figtree,sans-serif;cursor:pointer}
 .btn:disabled{opacity:.6}.foot button{border:0;background:none;color:var(--link);font:600 14px Figtree,sans-serif;text-decoration:underline;padding:12px 16px 12px 0;cursor:pointer}
 #setup h2{font-size:26px;margin:0 0 8px;display:block}#setup form{display:grid;gap:12px;margin-top:20px}#setup p{max-width:60ch}#msg{color:var(--link);min-height:1.5em;margin:0}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.kpi div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.kpi b{display:block;font-size:26px;line-height:1.15}.kpi span,.kpi small{color:var(--mut);font-size:14px;display:block}
+.col{display:flex;align-items:flex-end;gap:2px;height:170px;margin-top:12px}
+.col div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;color:var(--mut)}
+.col i{width:min(100%,24px);background:var(--gold);border-radius:4px 4px 0 0;margin-bottom:4px}.col .ora{color:var(--ink);font-weight:700}
+.col b{color:var(--ink);font-size:14px}.col .altri i{background:#6d6040}
+.riga{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.riga div{display:flex;align-items:center;gap:8px}.riga i{height:18px;background:var(--gold);border-radius:0 4px 4px 0;flex:none}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--soft);margin-top:30px}.box p{margin:0 0 10px}.box p:last-child{margin:0}
+.ev .az{display:flex;gap:20px}.ev .az button{border:0;background:none;padding:8px 0;color:var(--link);font:600 16px Figtree,sans-serif;cursor:pointer}
+nav button{font-size:15px!important;padding:0 2px}
 </style>
 </head>
 <body>
@@ -60,12 +72,14 @@ h2 small{font-weight:500;font-size:14px;color:var(--mut)}
 <form id="modulo"><label for="link">Link delle date</label><input id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/…/exec"><button class="btn" id="collega">Collega</button><p id="msg" role="status"></p><button class="btn" id="annulla" type="button" hidden style="background:var(--soft);color:var(--ink)">Annulla</button></form></section>
 <div id="hub" hidden>
 <nav><div class="in" role="tablist">
-<button role="tab" id="t-date" aria-selected="true">Prossimi</button><button role="tab" id="t-libera" aria-selected="false">Siamo liberi?</button><button role="tab" id="t-anni" aria-selected="false">Archivio</button>
+<button role="tab" id="t-date" aria-selected="true">Prossimi</button><button role="tab" id="t-libera" aria-selected="false">Liberi?</button><button role="tab" id="t-num" aria-selected="false">Numeri</button><button role="tab" id="t-anni" aria-selected="false">Archivio</button>
 </div></nav>
 <main class="in">
 <section id="p-date"><div class="tools"><input id="cerca" type="search" placeholder="Cerca" aria-label="Cerca"><select id="resp" aria-label="Responsabile"></select></div><div id="lista"></div></section>
 <section id="p-libera" hidden><label for="giorno">Che giorno vi hanno chiesto?</label><div class="tools"><input id="giorno" type="date"></div><div id="esito" aria-live="polite"></div></section>
 <section id="p-anni" hidden><div class="years" id="anni"></div><div id="arch"></div></section>
+<section id="p-num" hidden><div class="years" id="anniN"></div><div id="num"></div></section>
+<div class="box" id="avv" hidden></div>
 <p class="foot" id="foot"></p>
 </main></div>
 <script>
@@ -81,7 +95,7 @@ const oggi=()=>iso(new Date());
 const dove=e=>[e.luogo,e.prov&&'('+e.prov+')'].filter(Boolean).join(' ');
 const mappa=e=>'https:/'+'/www.google.com/maps/search/?api=1&query='+encodeURIComponent([e.nome,e.luogo,e.prov].filter(Boolean).join(' '));
 const n=(x,u,p)=>x+' '+(x===1?u:p);
-const evt=e=>`<div class="ev"><b>${esc(e.nome)}</b><p>${esc(dove(e))}</p>${e.quando?`<span class="tag c">${esc(e.quando)}</span>`:''}${e.doppia?'<span class="tag">Doppia</span>':''}${e.resp?`<span class="tag">${esc(e.resp)}</span>`:''}${e.cachet?`<span class="tag">${esc(e.cachet)}</span>`:''}${e.note?`<p class="n">${esc(e.note)}</p>`:''}${e.dataScritta?`<p class="n">Data da controllare nel foglio: ${esc(e.dataScritta)}</p>`:''}<a href="${esc(mappa(e))}" target="_blank" rel="noopener">Apri in Maps</a></div>`;
+const evt=e=>`<div class="ev"><b>${esc(e.nome)}</b><p>${esc(dove(e))}</p>${e.quando?`<span class="tag c">${esc(e.quando)}</span>`:''}${e.doppia?'<span class="tag">Doppia</span>':''}${e.resp?`<span class="tag">${esc(e.resp)}</span>`:''}${e.cachet?`<span class="tag">${esc(e.cachet)}</span>`:''}${e.note?`<p class="n">${esc(e.note)}</p>`:''}${e.dataScritta?`<p class="n">Data da controllare nel foglio: ${esc(e.dataScritta)}</p>`:''}<div class="az"><a href="${esc(mappa(e))}" target="_blank" rel="noopener">Apri in Maps</a>${navigator.share?`<button data-c="${D.eventi.indexOf(e)}">Condividi</button>`:''}</div></div>`;
 const giorni=l=>{const g=new Map();l.forEach(e=>{const k=e.d||'?';g.has(k)?g.get(k).push(e):g.set(k,[e])});
  return[...g].map(([d,es])=>`<div class="day"><div class="date">${d==='?'?'<b>?</b>':`<b>${+d.slice(8)}</b>${esc(f(d,{weekday:'short'}))}`}</div><div>${es.map(evt).join('')}</div></div>`).join('')};
 const mesi=l=>{const g=new Map();l.forEach(e=>{const k=e.d.slice(0,7);g.has(k)?g.get(k).push(e):g.set(k,[e])});
@@ -109,12 +123,39 @@ function anni(){
  if(!a.includes(anno))anno=a[0];
  $('anni').innerHTML=a.map(x=>`<button aria-pressed="${x===anno}" data-a="${esc(x)}">${esc(x)}</button>`).join('');
  $('arch').innerHTML=mesi(l.filter(e=>e.anno===anno))}
-function tutto(){testa();scelte();lista();libera();anni();piede()}
+const PROV={SA:'Salerno',NA:'Napoli',CE:'Caserta',AV:'Avellino',BN:'Benevento'};
+const euro=x=>x.toLocaleString('it-IT',{minimumFractionDigits:x%1?2:0,maximumFractionDigits:2,useGrouping:'always'})+' €';
+const importo=t=>{const m=String(t||'').replace(/[€\s]/g,'');return /^\d{1,3}(\.\d{3})*(,\d+)?$|^\d+(,\d+)?$/.test(m)?+m.replace(/\./g,'').replace(',','.'):null};
+let annoN='';
+const colonne=(v,ora)=>{const mx=Math.max(1,...v.map(x=>x[1]));return'<div class="col">'+v.map(([k,q],i)=>`<div class="${ora===i?'ora':ora===undefined?'':'altri'}">${q?`<b>${q}</b><i style="height:${Math.round(q/mx*75)}%"></i>`:''}<span>${esc(k)}</span></div>`).join('')+'</div>'};
+const righe=v=>{const mx=Math.max(1,...v.map(x=>x[1]));return v.map(([k,q])=>`<div class="riga"><span>${esc(k)}</span><div>${q?`<i style="width:${Math.round(q/mx*80)}%"></i>`:''}<b>${q}</b></div></div>`).join('')};
+function numeri(){
+ const t=oggi(),a=[...new Set(D.eventi.map(e=>e.anno))].sort().reverse();
+ if(!a.includes(annoN))annoN=a.includes(t.slice(0,4))?t.slice(0,4):a[0];
+ $('anniN').innerHTML=a.map(x=>`<button aria-pressed="${x===annoN}" data-a="${esc(x)}">${esc(x)}</button>`).join('');
+ const l=D.eventi.filter(e=>e.anno===annoN),cd=l.filter(e=>e.d),fatti=cd.filter(e=>e.d<t).length,mancano=cd.length-fatti,senza=l.length-cd.length;
+ const M=Array.from({length:12},(_,i)=>[cap(new Date(2000,i,1).toLocaleDateString('it-IT',{month:'short'})),cd.filter(e=>+e.d.slice(5,7)===i+1).length]);
+ const G=[1,2,3,4,5,6,0].map(g=>[cap(new Date(2023,0,1+g).toLocaleDateString('it-IT',{weekday:'long'})),cd.filter(e=>dt(e.d).getDay()===g).length]);
+ const P=Object.keys(PROV).map(p=>[PROV[p],l.filter(e=>e.prov===p).length]);
+ const alt=l.filter(e=>/^[A-Z]{2}$/.test(e.prov)&&!PROV[e.prov]).length,nd=l.filter(e=>!/^[A-Z]{2}$/.test(e.prov)).length;
+ if(alt)P.push(['Altre regioni',alt]);if(nd)P.push(['Da definire',nd]);
+ const top=v=>{const m=Math.max(...v.map(x=>x[1]));return m?v.filter(x=>x[1]===m).map(x=>x[0]).join(', '):'Nessuno'};
+ const mm=Math.max(...M.map(x=>x[1])),pieni=mm?M.map((x,i)=>x[1]===mm?cap(new Date(2000,i,1).toLocaleDateString('it-IT',{month:'long'})):'').filter(Boolean).join(', '):'Nessuno';
+ const c=l.map(e=>e.cachet?importo(e.cachet):0),somma=c.reduce((x,y)=>x+(y||0),0),dubbi=c.filter(x=>x===null).length;
+ $('num').innerHTML=`<div class="kpi"><div><b>${l.length}</b><span>${l.length===1?'evento':'eventi'} nel ${esc(annoN)}</span><small>${mancano&&fatti?`${n(fatti,'fatto','fatti')}, ${n(mancano,'in arrivo','in arrivo')}`:mancano?'tutti in arrivo':'tutti già fatti'}</small></div>
+<div><b>${new Set(cd.filter(e=>e.doppia).map(e=>e.d)).size}</b><span>giorni con la doppia</span></div>
+<div><b style="font-size:20px">${esc(pieni)}</b><span>mese più pieno</span></div><div><b style="font-size:20px">${esc(top(G))}</b><span>giorno più frequente</span></div>
+${D.cachet&&somma?`<div><b>${euro(somma)}</b><span>cachet a testa</span></div><div><b>${euro(somma*4)}</b><span>in tutto, per quattro</span></div>`:''}</div>${dubbi?`<p class="foot">${n(dubbi,'cachet non è un numero e resta fuori','cachet non sono numeri e restano fuori')} dalla somma.</p>`:''}
+<h2>Eventi mese per mese${senza?` <small>${senza} senza data</small>`:''}</h2>${colonne(M)}
+<h2>Dove</h2>${righe(P)}<h2>In che giorno</h2>${righe(G)}
+<h2>Anno per anno</h2>${colonne([...a].reverse().map(x=>[x,D.eventi.filter(e=>e.anno===x).length]),[...a].reverse().indexOf(annoN))}`}
+function tutto(){testa();scelte();lista();libera();anni();numeri();piede();avvisi()}
 function piede(){
  const q=new Date(D.letto),ora=q.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),g=iso(q)===oggi()?'':' del '+q.toLocaleDateString('it-IT',{day:'numeric',month:'long'});
  $('foot').innerHTML=esc((avviso?avviso+' Date':'Date')+' lette dal foglio alle '+ora+g+'.')+'<br><button id="agg">Aggiorna</button><button id="cambia">Cambia link</button>'+(/^https:\/\/docs\.google\.com\//.test(D.foglio||'')?`<a href="${esc(D.foglio)}" target="_blank" rel="noopener">Apri il foglio</a>`:'')}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-selected',x===b);$('p-'+x.id.slice(2)).hidden=x!==b})}));
 $('cerca').addEventListener('input',lista);$('resp').addEventListener('change',lista);$('giorno').addEventListener('input',libera);
+$('anniN').addEventListener('click',e=>{if(e.target.dataset.a){annoN=e.target.dataset.a;numeri()}});
 $('anni').addEventListener('click',e=>{if(e.target.dataset.a){anno=e.target.dataset.a;anni()}});
 const mem={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const LINK=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec(\?k=\w+)?$/;
@@ -141,6 +182,32 @@ $('annulla').addEventListener('click',()=>{mostra(false);tutto()});
 $('foot').addEventListener('click',e=>{if(e.target.id==='agg')aggiorna();if(e.target.id==='cambia'){mostra(true);scrollTo(0,0);$('link').focus()}});
 if(url){try{D=JSON.parse(mem.get('smooth-dati'))}catch{}if(D&&D.eventi){mostra(false);tutto()}else D=null;aggiorna()}else mostra(true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D&&$('setup').hidden){tutto();if(Date.now()-D.letto>6e4)aggiorna()}});
+document.querySelector('main').addEventListener('click',e=>{const i=e.target.dataset.c;if(i===undefined)return;const v=D.eventi[i];
+ navigator.share({text:[v.d?cap(f(v.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})):'Data da definire',v.nome,[dove(v),v.quando].filter(Boolean).join(', '),mappa(v)].filter(Boolean).join('\n')}).catch(()=>{})});
+// Notifiche: il server manda solo un segnale vuoto, il testo lo legge sw.js dal link salvato.
+const stato=async(k,v)=>{const c=await caches.open('stato-smooth');if(v===undefined){const r=await c.match('./'+k);return r?r.json():null}await c.put('./'+k,new Response(JSON.stringify(v)))};
+const chiave=b=>Uint8Array.from(atob(b.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+const manda=async o=>{const r=JSON.parse(await(await fetch(url,{method:'POST',body:JSON.stringify(o),signal:AbortSignal.timeout(25000)})).text());if(!r.ok)throw new Error('server');return r};
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+async function avvisi(msg){
+ const b=$('avv');if(!D.push){b.hidden=true;return}
+ b.hidden=false;const m=msg?`<p>${esc(msg)}</p>`:'';
+ if(!('PushManager'in window)||!('Notification'in window)){b.innerHTML=`<p>${IOS?'Per ricevere le notifiche apri l’app dall’icona sulla schermata Home.':'Questo browser non riceve le notifiche.'}</p>`;return}
+ if(Notification.permission==='denied'){b.innerHTML='<p>Le notifiche sono bloccate. Riattivale dalle impostazioni del telefono, alla voce di questa app.</p>';return}
+ const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();
+ if(s&&mem.get('smooth-avvisi')){b.innerHTML=m+'<p>Notifiche attive: date nuove, spostate o tolte, e promemoria una settimana e un giorno prima.</p><button class="btn" id="spegni" style="background:var(--line);color:var(--ink)">Disattiva</button>';
+  if(url&&mem.get('smooth-avvisi')!==oggi()+url){await stato('link',url);manda({iscrivi:s.endpoint}).then(()=>mem.set('smooth-avvisi',oggi()+url)).catch(()=>{})}}
+ else b.innerHTML=m+'<p>Vuoi un avviso quando c’è una data nuova e prima di ogni evento?</p><button class="btn" id="accendi">Attiva le notifiche</button>'}
+$('avv').addEventListener('click',async e=>{
+ if(e.target.id==='accendi'){e.target.disabled=true;
+  try{if(await Notification.requestPermission()!=='granted')return avvisi('Non hai dato il permesso, quindi restano spente.');
+   const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(s)await s.unsubscribe();
+   s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chiave(D.push)});
+   await stato('link',url);await stato('primo',true);
+   const r=await manda({iscrivi:s.endpoint,prova:true});await stato('visto',r.ultimo||0);mem.set('smooth-avvisi',oggi()+url);avvisi('Fatto. Tra poco arriva una notifica di prova.')}
+  catch(x){avvisi(x.name==='AbortError'?'Il browser non riesce a registrarsi. In Brave apri Impostazioni, Privacy, attiva “Usa i servizi Google per i messaggi push” e riprova.':'Non ci sono riuscito. Controlla la rete e riprova.')}}
+ if(e.target.id==='spegni'){e.target.disabled=true;const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();
+  if(s){manda({togli:s.endpoint}).catch(()=>{});await s.unsubscribe()}mem.set('smooth-avvisi','');avvisi('Notifiche disattivate su questo telefono.')}});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 }
 </script>
