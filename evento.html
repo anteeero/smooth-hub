@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#121212">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Smooth">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>Evento Smooth Jazz 4tet</title>
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121212;--ink:#f6f1e4;--mut:#b5ad9a;--soft:#211f1a;--line:#38332a;--gold:#bba158;--link:#d9c17c;--ok:#e6d08e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+#fondo{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:760px;margin:0 auto;padding-inline:18px}
+header{padding-block:calc(26px + env(safe-area-inset-top,0px)) 22px}
+h1{margin:0 0 30px;color:var(--gold);line-height:0}h1 svg{width:min(250px,66vw);height:auto;fill:currentColor}
+.when{color:var(--link);font-weight:600;margin:0}
+.big{font-size:clamp(34px,10vw,52px);line-height:1.05;font-weight:700;margin:4px 0 14px;text-wrap:balance}
+.gig{padding:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.gig b{display:block;font-size:19px;line-height:1.25}.gig span{color:var(--mut)}
+.go{flex:none;display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:var(--gold);color:#121212;font-weight:700;text-decoration:none}
+nav{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);border-block:1px solid var(--line)}
+nav .in{display:flex}
+nav button{flex:1;min-height:50px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mut);font:600 16px Figtree,sans-serif;cursor:pointer}
+nav [aria-selected=true]{color:var(--link);border-color:var(--link)}
+:focus-visible{outline:3px solid var(--link);outline-offset:-3px}
+main{padding-block:18px 56px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+input,select{min-height:46px;font:16px Figtree,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:0 12px;flex:1 1 130px}
+h2{font-size:20px;margin:28px 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-weight:500;font-size:14px;color:var(--mut)}
+.day{background:var(--bg);display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;padding:14px 16px 10px 8px;border:1px solid var(--line);border-radius:14px;margin-top:10px}
+.date{text-align:center;line-height:1.1;color:var(--mut);font-size:14px}.date b{display:block;font-size:30px;color:var(--link)}
+.ev+.ev{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.ev b{font-size:17px;line-height:1.3}.ev p{margin:2px 0 0;color:var(--mut)}
+.ev p.n{font-size:15px}.ev a,.foot a{color:var(--link);font-weight:600;display:block;width:fit-content;padding-block:8px}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;margin:4px 6px 0 0;font-size:14px;font-weight:600;background:var(--soft);color:var(--link)}
+.tag.c{background:var(--gold);color:#121212}
+.years{display:flex;flex-wrap:wrap;gap:8px}
+.years button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 16px Figtree,sans-serif;cursor:pointer}
+.years [aria-pressed=true]{background:var(--gold);color:#121212}
+.ans{font-size:30px;line-height:1.1;font-weight:700;margin:26px 0 6px}.free{color:var(--ok)}
+.foot{color:var(--mut);font-size:14px;border-top:1px solid var(--line);margin-top:30px;padding-top:12px}
+.btn{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--gold);color:#121212;font:700 16px Figtree,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.6}.foot button{border:0;background:none;color:var(--link);font:600 14px Figtree,sans-serif;text-decoration:underline;padding:12px 16px 12px 0;cursor:pointer}
+#setup h2{font-size:26px;margin:0 0 8px;display:block}#setup form{display:grid;gap:12px;margin-top:20px}#setup p{max-width:60ch}#msg{color:var(--link);min-height:1.5em;margin:0}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:16px}
+.kpi div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg)}
+.kpi b{display:block;font-size:26px;line-height:1.15}.kpi span,.kpi small{color:var(--mut);font-size:14px;display:block}
+.col{display:flex;align-items:flex-end;gap:2px;height:170px;margin-top:12px}
+.col div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:13px;color:var(--mut)}
+.col i{width:min(100%,24px);background:var(--gold);border-radius:4px 4px 0 0;margin-bottom:4px}.col .ora{color:var(--ink);font-weight:700}
+.col b{color:var(--ink);font-size:14px}.col .altri i{background:#6d6040}
+.riga{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.riga div{display:flex;align-items:center;gap:8px}.riga i{height:18px;background:var(--gold);border-radius:0 4px 4px 0;flex:none}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--soft);margin-top:30px}.box p{margin:0 0 10px}.box p:last-child{margin:0}
+.ev .az{display:flex;gap:20px}.ev .az button{border:0;background:none;padding:8px 0;color:var(--link);font:600 16px Figtree,sans-serif;cursor:pointer}
+nav button{font-size:15px!important;padding:0 2px}
+dialog{width:min(560px,100vw);max-width:100vw;max-height:92dvh;margin:auto auto 0;border:1px solid var(--line);border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));overflow:auto}
+dialog::backdrop{background:#000a}dialog h2{margin:0}dialog h3{font-size:16px;margin:20px 0 8px}
+.sc{display:flex;flex-wrap:wrap;gap:8px}.sc button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer}
+.sc [aria-pressed=true]{background:var(--gold);color:#121212}.piu{display:flex;gap:8px;margin-top:8px}
+textarea{width:100%;min-height:90px;font:16px/1.4 Figtree,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+.rito{display:flex;align-items:center;gap:12px;min-height:46px;margin-top:16px;font-weight:600}.rito input{flex:none;width:24px;min-height:24px;accent-color:var(--gold)}
+.sc p{flex-basis:100%;margin:6px 0 -2px;color:var(--mut);font-size:14px}.sc small{font-weight:500;opacity:.75}
+.btn.b2{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.fine{display:flex;gap:10px;margin-top:14px}.fine .btn{flex:1}
+.ev p.n{white-space:pre-line}.ev .az{flex-wrap:wrap;column-gap:20px;row-gap:0}#filtro{margin-bottom:14px}
+.tag{font-size:15px}h2{font-size:18px}.ch{padding:9px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.ch span{color:var(--mut)}.nt{white-space:pre-line;margin:6px 0}#ev .go{width:fit-content;margin:16px 0 4px;padding:0 22px}
+</style>
+</head>
+<body>
+<svg id="fondo" aria-hidden="true"><defs><path id="logo" d="M115 472C50 466 10 433 1 376L0 373L28 373C53 373 55 373 56 375C69 414 97 431 141 429C183 426 204 405 199 371C196 346 180 335 129 322C40 299 15 279 13 231C11 178 48 143 112 137C181 131 233 160 247 213L249 220L249 182L249 144L275 144C299 144 302 144 302 146C303 147 303 157 304 169C304 181 305 191 305 191C305 191 308 187 311 182C350 120 451 121 482 183L487 193L491 186C533 123 632 118 671 177C683 196 693 233 689 249C682 280 682 318 689 341C690 343 690 365 690 405L690 465L663 465L636 465L636 360C636 237 636 235 627 216C617 195 599 185 572 185C536 185 513 203 503 238C498 256 498 254 497 363L497 465L470 465L443 465L443 359C443 295 443 250 442 244C437 204 418 185 380 185C339 185 314 211 307 260C305 268 305 285 305 367L305 465L277 465L249 465L249 440L249 415L244 422C222 458 173 477 115 472ZM840 468C724 453 655 329 705 222C755 114 897 88 983 170C1042 227 1053 314 1011 386L1009 390L1006 388C1002 386 980 364 978 361C977 358 977 357 981 348C1019 261 957 167 862 167C840 167 839 167 820 173C740 199 707 298 754 368C791 422 854 440 917 414C920 413 920 413 923 417C928 423 943 437 947 441C953 445 952 445 939 452C907 467 874 473 840 468ZM1049 468C933 453 864 329 913 223C917 213 924 202 925 202C928 202 945 217 952 227L957 233L954 240C923 303 950 381 1014 412C1100 455 1200 393 1200 296C1200 200 1103 138 1014 179C1014 179 1011 176 1008 172C1005 168 997 161 992 156C980 145 980 146 994 139C1005 134 1023 128 1035 125C1039 124 1043 123 1043 123C1043 123 1027 101 1000 64C993 55 988 47 988 46C988 45 995 36 1004 27L1020 9L1071 9L1122 9L1138 27C1147 36 1155 45 1155 45C1155 46 1154 47 1121 93C1109 109 1099 122 1099 123C1099 123 1103 124 1107 125C1187 142 1245 214 1245 296C1245 400 1153 482 1049 468ZM1300 467C1275 462 1260 448 1253 422L1251 412L1250 301L1250 189L1233 189L1215 189L1207 180C1203 175 1198 169 1197 168C1194 166 1194 165 1194 155L1194 144L1222 144L1250 144L1250 96L1250 49L1278 49L1305 49L1305 96L1305 144L1332 144L1359 144L1359 72L1359 0L1387 0L1415 0L1415 95L1415 190L1421 182C1444 149 1483 132 1527 137C1578 142 1610 172 1621 226C1622 234 1622 244 1623 350L1623 465L1596 465L1568 465L1568 362C1568 256 1568 249 1564 234C1555 199 1527 181 1487 185C1453 189 1432 206 1422 239C1416 259 1416 255 1415 365L1415 465L1390 465C1371 465 1364 465 1359 467C1349 469 1309 469 1300 467ZM1359 306L1359 189L1332 189L1305 189L1305 291C1306 385 1306 394 1307 400C1312 418 1321 424 1345 424L1359 424L1359 306ZM249 281L249 229L223 229L196 229L194 222C185 194 162 180 127 180C88 180 69 194 69 222C68 248 81 256 139 272C202 288 233 305 246 328C247 331 249 333 249 333C249 333 249 310 249 281Z"/><pattern id="trama" width="325" height="95" patternUnits="userSpaceOnUse" patternTransform="scale(.62) rotate(-45)"><use href="#logo" transform="scale(.2)" fill="#070707"/></pattern></defs><rect width="100%" height="100%" fill="url(#trama)"/></svg>
+<header><div class="in"><h1><svg viewBox="0 0 1624 474" role="img" aria-label="Smooth Jazz 4tet"><use href="#logo"/></svg></h1>
+<div id="ev" aria-live="polite"><p class="when">Leggo la scheda…</p></div></div></header>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const h=location.hash.match(/^#([\w-]{20,})\.([a-f0-9]{20})$/);
+const err=t=>$('ev').innerHTML='<p class="big" style="font-size:28px">'+t+'</p>';
+async function vai(){
+ if(!h)return err('Il link non è completo. Fattelo rimandare.');
+ let x;try{x=JSON.parse(await(await fetch('https:/'+'/script.google.com/macros/s/'+h[1]+'/exec?f=evento&c='+h[2],{cache:'no-store',signal:AbortSignal.timeout(25000)})).text())}catch{return err('Non riesco a leggere la scheda. Controlla la rete e riapri il link.')}
+ if(!x.ok)return err('Questo evento non è più in calendario. Chiedi agli Smooth.');
+ const[a,m,g]=x.d.split('-'),d=new Date(a,m-1,g).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ const dove=[x.luogo,x.prov&&'('+x.prov+')'].filter(Boolean).join(' ');
+ $('ev').innerHTML=`<p class="big">${esc(cap(d))}</p><p style="font-size:20px;margin:0"><b>${esc(x.nome)}</b></p><p style="margin:0;color:var(--mut)">${esc(dove)}</p>
+${x.quando?`<span class="tag c">${esc(x.quando)}</span>`:''}${x.rito?'<span class="tag c">Rito civile</span>':''}${x.extra.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}
+<a class="go" target="_blank" rel="noopener" href="https:/${''}/www.google.com/maps/search/?api=1&query=${encodeURIComponent([x.nome,x.luogo,x.prov].filter(Boolean).join(' '))}">Apri in Maps</a>
+${x.chi.length?'<h2>Chi suona</h2>'+x.chi.map(([n,s])=>`<div class="ch"><b>${esc(n)}</b><span>${esc(s)}</span></div>`).join(''):''}
+${x.note?`<h2>Note</h2><p class="nt">${esc(x.note)}</p>`:''}<p class="foot">Riapri questo link per vedere sempre l’ultima versione.</p>`}
+vai();document.addEventListener('visibilitychange',()=>{if(!document.hidden)vai()});
+}
+</script>
+</body>
+</html>
