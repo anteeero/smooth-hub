@@ -69,6 +69,7 @@ dialog::backdrop{background:#000a}dialog h2{margin:0}dialog h3{font-size:16px;ma
 .sc [aria-pressed=true]{background:var(--gold);color:#121212}.piu{display:flex;gap:8px;margin-top:8px}
 textarea{width:100%;min-height:90px;font:16px/1.4 Figtree,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
 .rito{display:flex;align-items:center;gap:12px;min-height:46px;margin-top:16px;font-weight:600}.rito input{flex:none;width:24px;min-height:24px;accent-color:var(--gold)}
+.sc p{flex-basis:100%;margin:6px 0 -2px;color:var(--mut);font-size:14px}.sc small{font-weight:500;opacity:.75}
 .btn.b2{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.fine{display:flex;gap:10px;margin-top:14px}.fine .btn{flex:1}
 .ev p.n{white-space:pre-line}.ev .az{flex-wrap:wrap;column-gap:20px;row-gap:0}#filtro{margin-bottom:14px}
 </style>
@@ -109,7 +110,7 @@ const oggi=()=>iso(new Date());
 const dove=e=>[e.luogo,e.prov&&'('+e.prov+')'].filter(Boolean).join(' ');
 const mappa=e=>'https:/'+'/www.google.com/maps/search/?api=1&query='+encodeURIComponent([e.nome,e.luogo,e.prov].filter(Boolean).join(' '));
 const n=(x,u,p)=>x+' '+(x===1?u:p);
-const cartella=e=>{const s=e.s;if(!s)return'';return(s.rito?'<span class="tag c">Rito civile</span>':'')+s.extra.map(x=>`<span class="tag">${esc(x)}</span>`).join('')+(s.chi.length?`<p class="n"><b style="font-size:inherit">Suonano:</b> ${esc(s.chi.join(', '))}</p>`:'')+(s.note?`<p class="n">${esc(s.note)}</p>`:'')};
+const cartella=e=>{const s=e.s;if(!s)return'';return(s.rito?'<span class="tag c">Rito civile</span>':'')+s.extra.map(x=>`<span class="tag">${esc(x)}</span>`).join('')+(s.chi.length?`<p class="n"><b style="font-size:inherit">Suonano:</b> ${esc(s.chi.map(x=>{const y=(D.nomi||[]).find(z=>z[0]===x);return x+(y&&y[1]&&y[1]!=='DJ'?` (${y[1]})`:'')}).join(', '))}</p>`:'')+(s.note?`<p class="n">${esc(s.note)}</p>`:'')};
 const evt=e=>`<div class="ev"><b>${esc(e.nome)}</b><p>${esc(dove(e))}</p>${e.quando?`<span class="tag c">${esc(e.quando)}</span>`:''}${e.doppia?'<span class="tag">Doppia</span>':''}${e.resp?`<span class="tag">${esc(e.resp)}</span>`:''}${e.cachet?`<span class="tag">${esc(e.cachet)}</span>`:''}${e.note?`<p class="n">${esc(e.note)}</p>`:''}${cartella(e)}${e.dataScritta?`<p class="n">Data da controllare nel foglio: ${esc(e.dataScritta)}</p>`:''}<div class="az"><a href="${esc(mappa(e))}" target="_blank" rel="noopener">Apri in Maps</a>${D.schede&&e.d?`<button data-sk="${D.eventi.indexOf(e)}">${e.s?'Modifica scheda':'Aggiungi note e musicisti'}</button>`:''}${navigator.share?`<button data-c="${D.eventi.indexOf(e)}">Condividi</button>`:''}</div></div>`;
 const giorni=l=>{const g=new Map();l.forEach(e=>{const k=e.d||'?';g.has(k)?g.get(k).push(e):g.set(k,[e])});
  return[...g].map(([d,es])=>`<div class="day"><div class="date">${d==='?'?'<b>?</b>':`<b>${+d.slice(8)}</b>${esc(f(d,{weekday:'short'}))}`}</div><div>${es.map(evt).join('')}</div></div>`).join('')};
@@ -210,12 +211,16 @@ let S=null;
 const STRUM=['Sax','Violino','DJ set','Voce extra','Arpa','Tromba'];
 function disegna(){
  const uno=(id,tutti,k)=>{$(id).innerHTML=[...new Set([...tutti,...S[k]])].map(x=>`<button type="button" data-k="${k}" data-v="${esc(x)}" aria-pressed="${S[k].includes(x)}">${esc(x)}</button>`).join('')};
- uno('skE',STRUM,'extra');uno('skC',(D.nomi||[]).map(x=>x[0]),'chi')}
+ uno('skE',STRUM,'extra');
+ // Prima gli originali, poi gli altri per strumento
+ const N=D.nomi||[],g=new Map();N.forEach(([x,st,t])=>{const k=/^orig/i.test(t)?'Originali':cap(st||'Altri');g.has(k)||g.set(k,[]);g.get(k).push([x,/^orig/i.test(t)?st:''])});
+ const liberi=S.chi.filter(x=>!N.some(y=>y[0]===x));if(liberi.length)g.set('Aggiunti a mano',liberi.map(x=>[x,'']));
+ $('skC').innerHTML=[...g].map(([k,l])=>`<p>${esc(k)}</p>`+l.map(([x,st])=>`<button type="button" data-k="chi" data-v="${esc(x)}" aria-pressed="${S.chi.includes(x)}">${esc(x)}${st?` <small>${esc(st)}</small>`:''}</button>`).join('')).join('')}
 function apri(e){S={d:e.d,nome:e.nome,extra:[],chi:[],rito:false,note:'',m:0,...structuredClone(e.s||{})};
  $('skT').textContent=e.nome;$('skD').textContent=cap(f(e.d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
  $('skR').checked=S.rito;$('skN').value=S.note;$('skEn').value=$('skCn').value=$('skM').textContent='';disegna();$('sk').showModal();$('sk').scrollTop=0}
 function piu(k){const i=$(k==='chi'?'skCn':'skEn'),v=i.value.replace(/[,\s]+/g,' ').trim();if(v&&!S[k].includes(v))S[k].push(v);i.value='';disegna()}
-$('sk').addEventListener('click',e=>{const t=e.target.dataset;if(t.k){const l=S[t.k],i=l.indexOf(t.v);i<0?l.push(t.v):l.splice(i,1);disegna()}if(t.piu)piu(t.piu)});
+$('sk').addEventListener('click',e=>{const t=(e.target.closest('button')||e.target).dataset;if(t.k){const l=S[t.k],i=l.indexOf(t.v);i<0?l.push(t.v):l.splice(i,1);disegna()}if(t.piu)piu(t.piu)});
 for(const[i,k]of[['skEn','extra'],['skCn','chi']])$(i).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();piu(k)}});
 $('skX').addEventListener('click',()=>$('sk').close());
 $('skS').addEventListener('click',async()=>{piu('extra');piu('chi');S.rito=$('skR').checked;S.note=$('skN').value;$('skS').disabled=true;$('skM').textContent='Salvo…';
